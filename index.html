@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: 'Nunito', sans-serif;
+  }
+
+  body { display: flex; align-items: center; justify-content: center; }
+
+  .bg {
+    position: fixed; inset: 0;
+    background: linear-gradient(135deg, #5b7cf6 0%, #a259f7 45%, #f75fa0 100%);
+    z-index: 0;
+  }
+
+  /* ========== MENU ========== */
+  #menu {
+    position: relative; z-index: 1;
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 28px; padding: 30px 24px;
+  }
+
+  .menu-logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: 42px; color: #fff;
+    text-shadow: 0 4px 24px rgba(80,0,120,0.4), 0 0 2px #c06ef7;
+    letter-spacing: 2px; text-align: center;
+  }
+
+  .menu-sub {
+    font-size: 13px; font-weight: 700;
+    color: rgba(255,255,255,0.7);
+    letter-spacing: 1px; text-align: center;
+    margin-top: -20px;
+  }
+
+  .menu-grid {
+    display: flex; flex-direction: column;
+    gap: 14px; width: 100%;
+  }
+
+  .mode-btn {
+    width: 100%; padding: 18px 20px;
+    border-radius: 20px; border: none;
+    cursor: pointer; text-align: left;
+    display: flex; align-items: center; gap: 16px;
+    transition: transform 0.15s, box-shadow 0.15s;
+    backdrop-filter: blur(12px);
+  }
+
+  .mode-btn:hover { transform: scale(1.03); }
+  .mode-btn:active { transform: scale(0.97); }
+
+  .mode-btn.pvp {
+    background: rgba(255,255,255,0.22);
+    border: 2px solid rgba(255,255,255,0.4);
+    box-shadow: 0 8px 24px rgba(80,0,120,0.2);
+  }
+
+  .mode-btn.cpu {
+    background: rgba(255,255,255,0.95);
+    box-shadow: 0 8px 28px rgba(80,0,120,0.35);
+  }
+
+  .mode-icon { font-size: 36px; line-height: 1; min-width: 44px; text-align: center; }
+
+  .mode-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 18px; display: block;
+  }
+
+  .mode-btn.pvp .mode-title { color: #fff; }
+  .mode-btn.cpu .mode-title { color: #a259f7; }
+
+  .mode-desc { font-size: 11px; font-weight: 700; display: block; margin-top: 2px; }
+  .mode-btn.pvp .mode-desc { color: rgba(255,255,255,0.65); }
+  .mode-btn.cpu .mode-desc { color: rgba(162,89,247,0.7); }
+
+  /* ========== GAME ========== */
+  #game {
+    position: relative; z-index: 1;
+    width: 100%; height: 100%;
+    display: none; flex-direction: column;
+    align-items: center; justify-content: space-between;
+    padding: 18px 16px 16px;
+  }
+
+  #game.show { display: flex; }
+
+  .top-bar {
+    width: 100%; display: flex;
+    align-items: center; justify-content: space-between;
+  }
+
+  .back-btn {
+    background: rgba(255,255,255,0.2);
+    border: 1.5px solid rgba(255,255,255,0.35);
+    border-radius: 50px; color: #fff;
+    font-family: 'Fredoka One', cursive;
+    font-size: 13px; padding: 6px 14px;
+    cursor: pointer; backdrop-filter: blur(8px);
+    transition: transform 0.13s;
+  }
+  .back-btn:hover { transform: scale(1.05); }
+
+  .title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 22px; color: #fff;
+    text-shadow: 0 2px 10px rgba(80,0,120,0.3);
+  }
+
+  .mode-tag {
+    background: rgba(255,255,255,0.2);
+    border-radius: 50px; padding: 6px 12px;
+    font-size: 11px; font-weight: 900; color: #fff;
+    letter-spacing: 0.5px; backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(255,255,255,0.3);
+  }
+
+  .scoreboard {
+    display: flex; width: 100%;
+    gap: 6px; justify-content: center; align-items: center;
+  }
+
+  .score-card {
+    flex: 1;
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(12px);
+    border-radius: 14px;
+    border: 1.5px solid rgba(255,255,255,0.35);
+    padding: 7px 4px; text-align: center;
+    transition: all 0.25s;
+  }
+
+  .score-card.active-turn {
+    background: rgba(255,255,255,0.32);
+    border-color: rgba(255,255,255,0.7);
+    box-shadow: 0 0 14px rgba(255,255,255,0.35);
+    transform: scale(1.04);
+  }
+
+  .score-label {
+    font-size: 10px; font-weight: 900;
+    color: rgba(255,255,255,0.8);
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+
+  .score-value {
+    font-family: 'Fredoka One', cursive;
+    font-size: 22px; color: #fff; line-height: 1; margin-top: 2px;
+  }
+
+  .score-card.x-card .score-value { color: #ffe066; }
+  .score-card.o-card .score-value { color: #a0f0ff; }
+
+  .status-wrap { width: 100%; display: flex; justify-content: center; }
+
+  .status {
+    background: rgba(255,255,255,0.22);
+    backdrop-filter: blur(8px);
+    border-radius: 50px; padding: 7px 20px;
+    font-size: 12px; font-weight: 900; color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.3);
+    text-shadow: 0 1px 6px rgba(0,0,0,0.18);
+    transition: all 0.3s;
+  }
+
+  .board-wrap { width: 100%; display: flex; justify-content: center; }
+
+  .board {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 20px; padding: 10px;
+    backdrop-filter: blur(16px);
+    border: 1.5px solid rgba(255,255,255,0.25);
+    box-shadow: 0 8px 32px rgba(80,0,120,0.25);
+    width: min(228px, 80vw); height: min(228px, 80vw);
+  }
+
+  .cell {
+    background: rgba(255,255,255,0.18);
+    border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.3);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-family: 'Fredoka One', cursive; font-size: 34px;
+    transition: background 0.15s, transform 0.12s, box-shadow 0.15s;
+    user-select: none;
+  }
+
+  .cell:hover:not(.taken) {
+    background: rgba(255,255,255,0.28);
+    transform: scale(1.06);
+    box-shadow: 0 4px 16px rgba(180,80,255,0.3);
+  }
+
+  .cell.taken { cursor: default; }
+
+  .cell .mark {
+    display: inline-block;
+    animation: pop 0.22s cubic-bezier(.36,1.6,.6,1) both;
+  }
+
+  .cell.x .mark { color: #ffe066; text-shadow: 0 0 16px #ffb300; }
+  .cell.o .mark { color: #a0f0ff; text-shadow: 0 0 16px #00d4ff; }
+
+  .cell.winner {
+    background: rgba(255,255,255,0.38);
+    animation: winPulse 0.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  @keyframes winPulse {
+    0% { box-shadow: 0 0 8px 2px rgba(255,255,255,0.3); }
+    100% { box-shadow: 0 0 22px 8px rgba(255,255,255,0.6); }
+  }
+
+  .btn-row { width: 100%; display: flex; gap: 8px; }
+
+  .btn {
+    flex: 1; padding: 10px 0; border: none;
+    border-radius: 50px; font-family: 'Fredoka One', cursive;
+    font-size: 13px; cursor: pointer; transition: transform 0.13s;
+  }
+
+  .btn:active { transform: scale(0.95); }
+  .btn:hover { transform: scale(1.04); }
+  .btn-restart { background: rgba(255,255,255,0.95); color: #a259f7; }
+  .btn-reset {
+    background: rgba(255,255,255,0.18); color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.4); backdrop-filter: blur(8px);
+  }
+
+  .overlay {
+    position: fixed; inset: 0; z-index: 10;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(80,0,120,0.35); backdrop-filter: blur(4px);
+    flex-direction: column; gap: 14px;
+  }
+
+  .overlay.show { display: flex; }
+
+  .overlay-box {
+    background: rgba(255,255,255,0.22); border-radius: 24px;
+    border: 2px solid rgba(255,255,255,0.4); padding: 28px 30px;
+    text-align: center; backdrop-filter: blur(20px);
+    box-shadow: 0 8px 40px rgba(80,0,120,0.4);
+    animation: boxPop 0.35s cubic-bezier(.36,1.6,.6,1);
+  }
+
+  @keyframes boxPop {
+    0% { transform: scale(0.6); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .overlay-emoji { font-size: 48px; line-height: 1; margin-bottom: 6px; }
+
+  .overlay-text {
+    font-family: 'Fredoka One', cursive; font-size: 24px;
+    color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  }
+
+  .overlay-sub {
+    font-size: 12px; color: rgba(255,255,255,0.75);
+    margin-top: 4px; font-weight: 700;
+  }
+
+  .overlay-btns { display: flex; gap: 10px; }
+
+  .btn-overlay {
+    background: #fff; color: #a259f7; border: none;
+    border-radius: 50px; padding: 11px 24px;
+    font-family: 'Fredoka One', cursive; font-size: 15px;
+    cursor: pointer; box-shadow: 0 4px 18px rgba(162,89,247,0.3);
+    transition: transform 0.13s;
+  }
+
+  .btn-overlay:hover { transform: scale(1.06); }
+
+  .btn-overlay.menu-ov {
+    background: rgba(255,255,255,0.2); color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.4); box-shadow: none;
+  }
+
+
+    position: fixed; pointer-events: none; z-index: 9;
+    border-radius: 50%; animation: flyUp 1s ease-out forwards;
+  }
+
+  @keyframes flyUp {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-140px) scale(0.2); opacity: 0; }
+  }
+</style>
+<!-- Capacitor core - will work when app is built -->
+<script>
+  // AdMob will be initialized when running inside Capacitor Android app
+  const AD_UNIT_ID = 'ca-app-pub-5750429904299181/9956894688';
+  const APP_ID = 'ca-app-pub-5750429904299181~5593814124';
+
+  async function initAdMob() {
+    try {
+      if (window.Capacitor && window.Capacitor.isNativePlatform()) {
+        const { AdMob } = window.Capacitor.Plugins;
+        await AdMob.initialize({ appId: APP_ID });
+
+        // Prepare interstitial ad so it loads in background
+        await AdMob.prepareInterstitial({
+          adId: AD_UNIT_ID,
+          isTesting: false
+        });
+
+        console.log('AdMob initialized successfully');
+      }
+    } catch (e) {
+      console.log('AdMob not available (running in browser):', e);
+    }
+  }
+
+  async function showAd() {
+    try {
+      if (window.Capacitor && window.Capacitor.isNativePlatform()) {
+        const { AdMob } = window.Capacitor.Plugins;
+        await AdMob.showInterstitial();
+
+        // Prepare next ad after showing
+        await AdMob.prepareInterstitial({
+          adId: AD_UNIT_ID,
+          isTesting: false
+        });
+      }
+    } catch (e) {
+      console.log('Ad not ready yet:', e);
+    }
+  }
+
+  // Initialize ads when page loads
+  window.addEventListener('load', initAdMob);
+</script>
+</head>
+<body>
+<div class="bg"></div>
+
+<!-- MENU -->
+<div id="menu">
+  <div class="menu-logo">Tic Tac Toe</div>
+  <div class="menu-sub">✕ Choose Your Mode ○</div>
+
+  <div class="menu-grid">
+    <button class="mode-btn pvp" onclick="startGame('pvp')">
+      <div class="mode-icon">👥</div>
+      <div class="mode-info">
+        <span class="mode-title">2 Players</span>
+        <span class="mode-desc">Play with a friend on the same device</span>
+      </div>
+    </button>
+
+    <button class="mode-btn cpu" onclick="startGame('cpu')">
+      <div class="mode-icon">🤖</div>
+      <div class="mode-info">
+        <span class="mode-title">vs CPU</span>
+        <span class="mode-desc">Challenge the computer AI</span>
+      </div>
+    </button>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goMenu()">← Menu</button>
+    <div class="title">Tic Tac Toe</div>
+    <div class="mode-tag" id="mode-tag">CPU</div>
+  </div>
+
+  <div class="scoreboard">
+    <div class="score-card x-card" id="card-x">
+      <div class="score-label" id="label-x">✕ You</div>
+      <div class="score-value" id="score-x">0</div>
+    </div>
+    <div class="score-card draw-card">
+      <div class="score-label">Draw</div>
+      <div class="score-value" id="score-d">0</div>
+    </div>
+    <div class="score-card o-card" id="card-o">
+      <div class="score-label" id="label-o">○ CPU</div>
+      <div class="score-value" id="score-o">0</div>
+    </div>
+  </div>
+
+  <div class="status-wrap">
+    <div class="status" id="status">Your Turn ✕</div>
+  </div>
+
+  <div class="board-wrap">
+    <div class="board">
+      <div class="cell" onclick="handleClick(0)"></div>
+      <div class="cell" onclick="handleClick(1)"></div>
+      <div class="cell" onclick="handleClick(2)"></div>
+      <div class="cell" onclick="handleClick(3)"></div>
+      <div class="cell" onclick="handleClick(4)"></div>
+      <div class="cell" onclick="handleClick(5)"></div>
+      <div class="cell" onclick="handleClick(6)"></div>
+      <div class="cell" onclick="handleClick(7)"></div>
+      <div class="cell" onclick="handleClick(8)"></div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-restart" onclick="restartGame()">New Game</button>
+    <button class="btn btn-reset" onclick="resetAll()">Reset All</button>
+  </div>
+</div>
+
+<!-- Overlay -->
+<div class="overlay" id="overlay">
+  <div class="overlay-box">
+    <div class="overlay-emoji" id="overlay-emoji">🎉</div>
+    <div class="overlay-text" id="overlay-text">You Win!</div>
+    <div class="overlay-sub" id="overlay-sub">Amazing!</div>
+  </div>
+  <div class="overlay-btns">
+    <button class="btn-overlay menu-ov" onclick="goMenu()">Menu</button>
+    <button class="btn-overlay" onclick="restartGame()">Play Again</button>
+  </div>
+</div>
+
+<script>
+  const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  let board = Array(9).fill(null);
+  let gameOver = false;
+  let scores = { X: 0, O: 0, D: 0 };
+  let currentTurn = 'X';
+  let mode = 'cpu';
+  let gameCount = 0; // counts games played for ad timing
+
+  function getCell(i) { return document.querySelectorAll('.cell')[i]; }
+
+  function startGame(m) {
+    mode = m;
+    document.getElementById('menu').style.display = 'none';
+    document.getElementById('game').classList.add('show');
+
+    if (mode === 'pvp') {
+      document.getElementById('label-x').textContent = '✕ P1';
+      document.getElementById('label-o').textContent = '○ P2';
+      document.getElementById('mode-tag').textContent = '2P';
+    } else {
+      document.getElementById('label-x').textContent = '✕ You';
+      document.getElementById('label-o').textContent = '○ CPU';
+      document.getElementById('mode-tag').textContent = 'CPU';
+    }
+
+    scores = { X: 0, O: 0, D: 0 };
+    updateScores();
+    restartGame();
+  }
+
+  function goMenu() {
+    document.getElementById('menu').style.display = 'flex';
+    document.getElementById('game').classList.remove('show');
+    document.getElementById('overlay').classList.remove('show');
+  }
+
+  function handleClick(i) {
+    if (board[i] || gameOver) return;
+    if (mode === 'cpu' && currentTurn !== 'X') return;
+
+    place(i, currentTurn);
+
+    if (!gameOver) {
+      currentTurn = currentTurn === 'X' ? 'O' : 'X';
+      updateTurnUI();
+      if (mode === 'cpu' && currentTurn === 'O') {
+        setTimeout(cpuMove, 420);
+      }
+    }
+  }
+
+  function place(i, mark) {
+    board[i] = mark;
+    const cell = getCell(i);
+    cell.classList.add('taken', mark.toLowerCase());
+    cell.innerHTML = `<span class="mark">${mark === 'X' ? '✕' : '○'}</span>`;
+    checkEnd();
+  }
+
+  function cpuMove() {
+    if (gameOver) return;
+    place(bestMove(), 'O');
+    if (!gameOver) {
+      currentTurn = 'X';
+      updateTurnUI();
+    }
+  }
+
+  function bestMove() {
+    for (let i = 0; i < 9; i++) {
+      if (!board[i]) { board[i]='O'; if(checkWinner()==='O'){board[i]=null;return i;} board[i]=null; }
+    }
+    for (let i = 0; i < 9; i++) {
+      if (!board[i]) { board[i]='X'; if(checkWinner()==='X'){board[i]=null;return i;} board[i]=null; }
+    }
+    if (!board[4]) return 4;
+    const corners = [0,2,6,8].filter(i => !board[i]);
+    if (corners.length) return corners[Math.floor(Math.random()*corners.length)];
+    const empties = board.map((v,i)=>v?null:i).filter(v=>v!==null);
+    return empties[Math.floor(Math.random()*empties.length)];
+  }
+
+  function checkWinner() {
+    for (const [a,b,c] of WINS) {
+      if (board[a] && board[a]===board[b] && board[a]===board[c]) return board[a];
+    }
+    return null;
+  }
+
+  function checkEnd() {
+    const winner = checkWinner();
+    if (winner) {
+      gameOver = true;
+      highlightWinner(winner);
+      scores[winner]++;
+      updateScores();
+      gameCount++;
+      // Show ad every 2 games
+      if (gameCount % 2 === 0) {
+        setTimeout(() => { showAd(); }, 800);
+      }
+      setTimeout(() => showOverlay(winner), 400);
+      return;
+    }
+    if (board.every(v => v)) {
+      gameOver = true;
+      scores.D++;
+      updateScores();
+      gameCount++;
+      if (gameCount % 2 === 0) {
+        setTimeout(() => { showAd(); }, 800);
+      }
+      setTimeout(() => showOverlay(null), 400);
+    }
+  }
+
+  function highlightWinner(w) {
+    for (const [a,b,c] of WINS) {
+      if (board[a]===w && board[b]===w && board[c]===w) {
+        [a,b,c].forEach(i => getCell(i).classList.add('winner'));
+        break;
+      }
+    }
+  }
+
+  function showOverlay(winner) {
+    const e = document.getElementById('overlay-emoji');
+    const t = document.getElementById('overlay-text');
+    const s = document.getElementById('overlay-sub');
+
+    if (winner === 'X') {
+      e.textContent = '🎉';
+      t.textContent = mode === 'pvp' ? 'Player 1 Wins!' : 'You Win!';
+      s.textContent = mode === 'pvp' ? 'P1 takes the round!' : 'You beat the CPU!';
+      spawnParticles();
+    } else if (winner === 'O') {
+      e.textContent = mode === 'pvp' ? '🏆' : '🤖';
+      t.textContent = mode === 'pvp' ? 'Player 2 Wins!' : 'CPU Wins!';
+      s.textContent = mode === 'pvp' ? 'P2 takes the round!' : 'Better luck next time!';
+      if (mode === 'pvp') spawnParticles();
+    } else {
+      e.textContent = '🤝';
+      t.textContent = "It's a Draw!";
+      s.textContent = 'So close!';
+    }
+    document.getElementById('overlay').classList.add('show');
+  }
+
+  function updateTurnUI() {
+    document.getElementById('card-x').classList.toggle('active-turn', currentTurn === 'X');
+    document.getElementById('card-o').classList.toggle('active-turn', currentTurn === 'O');
+
+    if (mode === 'pvp') {
+      setStatus(currentTurn === 'X' ? 'Player 1 Turn ✕' : 'Player 2 Turn ○');
+    } else {
+      setStatus(currentTurn === 'X' ? 'Your Turn ✕' : 'CPU Thinking...');
+    }
+  }
+
+  function spawnParticles() {
+    const colors = ['#ffe066','#a0f0ff','#fff','#f7a0ff','#80f0a0'];
+    for (let i = 0; i < 20; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.cssText = `
+        width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        left:${10+Math.random()*80}%;top:${30+Math.random()*40}%;
+        animation-delay:${Math.random()*0.4}s;
+        animation-duration:${0.7+Math.random()*0.6}s;
+      `;
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 1500);
+    }
+  }
+
+  function setStatus(txt) { document.getElementById('status').textContent = txt; }
+
+  function updateScores() {
+    document.getElementById('score-x').textContent = scores.X;
+    document.getElementById('score-o').textContent = scores.O;
+    document.getElementById('score-d').textContent = scores.D;
+  }
+
+  function restartGame() {
+    board = Array(9).fill(null);
+    gameOver = false;
+    currentTurn = 'X';
+    document.querySelectorAll('.cell').forEach(c => { c.className = 'cell'; c.innerHTML = ''; });
+    document.getElementById('overlay').classList.remove('show');
+    updateTurnUI();
+  }
+
+  function resetAll() {
+    scores = { X: 0, O: 0, D: 0 };
+    updateScores();
+    restartGame();
+  }
+</script>
+</body>
+</html>
